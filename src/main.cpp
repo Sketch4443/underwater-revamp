@@ -239,7 +239,7 @@ struct Candidate { unsigned id = 0; Solid view; };
 struct Vote { unsigned id = 0; int votes = 0; };
 struct SolidPass {
     int uses = 0; // how many shaders it used; 0 when there is no pass
-    Candidate programs[10];
+    Candidate programs[16];
     int program_count = 0;
     Vote framebuffers[4];
 } g_solid;
@@ -258,7 +258,9 @@ void note_solid(unsigned program, const Program& p)
             break;
         }
     }
-    if (p.view.now < 0 || p.view.previous < 0 || p.view.next < 0 || p.view.normal_output < 0 || p.view.color_output < 0 || g_solid.program_count >= 10) return;
+    // Not every player has the matrices of the last and next frame: the game leaves them out when neither motion blur nor
+    // TAA is on
+    if (p.view.now < 0 || p.view.normal_output < 0 || p.view.color_output < 0 || g_solid.program_count >= 16) return;
     for (int i = 0; i < g_solid.program_count; ++i) if (g_solid.programs[i].id == program) return;
     g_solid.programs[g_solid.program_count++] = {program, p.view};
 }
@@ -359,14 +361,19 @@ UseProgram g_driver_use = nullptr;
 void WINAPI plain_use(unsigned program) { (g_original_use ? g_original_use : g_driver_use)(program); }
 
 vehicles::Reader g_vehicles;
-int g_trouble = 0; // passes where no known scene fitted, for the log
+int g_trouble = 0;  // passes where no known scene fitted, for the log
+int g_unusable = 0; // passes without any shader this mod can work with
 
 // Between the game's solid objects and the step that uses them.
 void draw_scenery()
 {
     const SolidPass pass = g_solid;
     g_solid = {};
-    if (g_scenery_state != Scenery::on || !pass.program_count) return;
+    if (g_scenery_state != Scenery::on) return;
+    if (!pass.program_count) {
+        ++g_unusable;
+        return;
+    }
     Settings settings;
     {
         std::lock_guard lock(g_settings_lock);
@@ -380,7 +387,7 @@ void draw_scenery()
     if (!framebuffer) return;
 
     // The matrix most shaders agree on, if its eye fits a scene that was lit just now
-    float matrices[10][16]{};
+    float matrices[16][16]{};
     for (int i = 0; i < pass.program_count; ++i) g_gl.glGetUniformfv(pass.programs[i].id, pass.programs[i].view.now, matrices[i]);
     int best = -1, best_score = -1, best_lit = -1;
     double best_offset[3]{}, best_eye[3]{};
@@ -390,6 +397,7 @@ void draw_scenery()
         const int lit = find_lit(eye, offset);
         if (lit < 0) continue;
         int score = lit == g_main_lit ? 1 : 0;
+        if (pass.programs[i].view.previous >= 0 && pass.programs[i].view.next >= 0) score += 100; // knows about motion: best
         for (int k = 0; k < pass.program_count; ++k) if (memcmp(matrices[i], matrices[k], sizeof matrices[i]) == 0) score += 2;
         if (score <= best_score) continue;
         best = i;
@@ -412,8 +420,15 @@ void draw_scenery()
     view.color_output = chosen.view.color_output;
     view.velocity_output = chosen.view.velocity_output;
     memcpy(view.now, matrices[best], sizeof view.now);
-    g_gl.glGetUniformfv(chosen.id, chosen.view.previous, view.previous);
-    g_gl.glGetUniformfv(chosen.id, chosen.view.next, view.next);
+    memcpy(view.previous, view.now, sizeof view.previous); // without motion data: as if standing still
+    memcpy(view.next, view.now, sizeof view.next);
+    if (chosen.view.previous >= 0) g_gl.glGetUniformfv(chosen.id, chosen.view.previous, view.previous);
+    if (chosen.view.next >= 0) g_gl.glGetUniformfv(chosen.id, chosen.view.next, view.next);
+    static int motion = -1;
+    if (motion != (chosen.view.velocity_output >= 0)) {
+        motion = chosen.view.velocity_output >= 0;
+        swlog("the game's motion data (motion blur, TAA) is %s", motion ? "on" : "off");
+    }
     for (int i = 0; i < 3; ++i) {
         view.offset[i] = best_offset[i];
         view.camera[i] = best_eye[i] - best_offset[i];
@@ -607,6 +622,11 @@ bool start_graphics()
     void* remove = gl_function("glDeleteProgram");
     if (!use || !remove) return false;
     g_driver_use = reinterpret_cast<UseProgram>(use);
+    using GetString = const char*(WINAPI*)(unsigned);
+    if (const auto get = reinterpret_cast<GetString>(gl_function("glGetString"))) {
+        const char *card = get(0x1F01), *driver = get(0x1F02);
+        swlog("graphics card: %s, driver %s, %d texture places", card ? card : "?", driver ? driver : "?", texture_places());
+    }
     if (const int places = texture_places(); places >= 32) g_shadow_unit = unsigned(places) - 10; // Glass Reflections uses the last 7
     g_floor_on = g_shadow_unit > 1 && g_floor_textures.start(&gl_function, g_shadow_unit - 1, g_shadow_unit - 2);
     // Without plants the water look still works
@@ -649,10 +669,10 @@ void on_frame(HDC)
     if (alarm || now >= next_log) {
         if (!alarm) next_log = now + 15000;
         const Lit none, &lit = g_main_lit >= 0 ? g_lit[g_main_lit] : none;
-        swlog("%sscenery: %d drawn (was %d), %d waiting; eye %.1f %.1f %.1f offset %.0f %.0f %.0f, scene %d lit %llu frames ago, %d misfits",
+        swlog("%sscenery: %d drawn (was %d), %d waiting; eye %.1f %.1f %.1f offset %.0f %.0f %.0f, scene %d lit %llu frames ago, %d misfits, %d unusable",
               alarm ? "DROP " : "", drawn, before, waiting, lit.eye[0], lit.eye[1], lit.eye[2], lit.offset[0], lit.offset[1], lit.offset[2],
-              g_main_lit, static_cast<unsigned long long>(g_frame - lit.frame), g_trouble);
-        g_trouble = 0;
+              g_main_lit, static_cast<unsigned long long>(g_frame - lit.frame), g_trouble, g_unusable);
+        g_trouble = g_unusable = 0;
     }
     before = drawn;
 }

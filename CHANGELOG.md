@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: no plants or rocks when both motion blur and TAA were off in the game's graphics settings.
+- The log now says which graphics card is in use, to make problems easier to find.
+
 ## 1.0.0
 
 First public release.
