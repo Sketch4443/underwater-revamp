@@ -81,6 +81,7 @@ struct View {
     bool shadows = true, main = true;
     float bend_height = 4;     // plants up to this tall (meters) are pushed over by vehicles
     const std::vector<vehicles::Body>* bodies = nullptr;
+    bool bend = true; // plants are pushed over by vehicles
 };
 
 inline const char* const kDrawVertex = R"GLSL(#version 330 core
@@ -643,7 +644,9 @@ private:
                 if (main_view) {
                     t.grow = std::min(1.0f, t.grow + 0.03f);
                     // Only plants up to the chosen height are pushed over
-                    if (info.plant && view.bodies && low_plant(t) && (away < 80 || t.lean[0] != 0 || t.lean[1] != 0)) bend(t, *view.bodies, size * info.height, push, rise);
+                    static const std::vector<vehicles::Body> nobody; // lets a plant stand up again when bending is turned off
+                    const bool pushed = view.bend && view.bodies && low_plant(t), leaning = t.lean[0] != 0 || t.lean[1] != 0;
+                    if (info.plant && ((pushed && away < 80) || leaning)) bend(t, pushed ? *view.bodies : nobody, size * info.height, push, rise);
                 }
                 if (size <= 0.01f || empty) continue;
                 float cut[2] = {0, 0};

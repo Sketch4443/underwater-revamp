@@ -42,7 +42,7 @@ namespace {
 
 constexpr uint32_t kCheckedBuild = 0x6b21ad68; // Stormworks v1.15.33: the version everything below was checked on
 
-bool g_show_seafloor = false;
+std::atomic<bool> g_show_seafloor{false};
 
 // ---- the camera's place in the world, passed from the render thread to the game thread ----------------------------
 struct Camera {
@@ -102,6 +102,7 @@ void read_settings()
     s.blue = number(L"surface", L"blue_tint", 0.38, 0, 1);
     s.haze = number(L"surface", L"haze", 0.8, 0, 2);
     s.foam = number(L"surface", L"foam_amount", 1, 0, 2);
+    g_show_seafloor = swml2::boolean(L"test", L"show_seafloor", false);
     std::lock_guard lock(g_settings_lock);
     if (s.field.plants != g_settings.field.plants || s.field.rocks != g_settings.field.rocks) g_replant = true;
     g_settings = s;
@@ -379,7 +380,10 @@ void draw_scenery()
         std::lock_guard lock(g_settings_lock);
         settings = g_settings;
     }
-    if (settings.field.plants <= 0 && settings.field.rocks <= 0) return;
+    if (settings.field.plants <= 0 && settings.field.rocks <= 0) {
+        g_scenery.shadow_on = false;
+        return;
+    }
 
     unsigned framebuffer = 0;
     int votes = 0;
@@ -445,7 +449,8 @@ void draw_scenery()
     view.main = best_lit == g_main_lit;
     static std::vector<vehicles::Body> bodies;
     g_vehicles.get(bodies);
-    view.bodies = settings.bend ? &bodies : nullptr;
+    view.bodies = &bodies; // always: they also keep the seafloor measuring and tall plants out of vehicles
+    view.bend = settings.bend;
     g_scenery.draw(view, uint32_t(g_frame));
 }
 
@@ -720,11 +725,12 @@ void tend(void* world)
         std::lock_guard lock(g_camera_lock);
         camera = g_camera;
     }
-    if (world != last_world || g_replant.exchange(false)) {
+    const bool replant = g_replant.exchange(false), new_world = world != last_world;
+    if (new_world || replant) {
         last_world = world;
         fails = 0;
         g_scenery.things.clear();
-        g_floor.clear();
+        if (new_world) g_floor.clear();
     }
     if (!camera.time_ms || now - camera.time_ms > 3000) return; // nothing drawn lately (menu, loading)
     if (fails >= 20) return;
@@ -839,11 +845,15 @@ void report(const swml_event*, void*) // every 2 seconds, on the game thread
     else mod_status("Waiting for a world to load");
 }
 
+swml_handle g_settings_listener = 0;
+void on_settings_changed(const swml_event*, void*) { read_settings(); }
+
 bool setup()
 {
     if (!swml2::require(SWML_CAP_GAME_LOOP, "Underwater Revamp")) return false;
     read_settings();
-    g_show_seafloor = swml2::boolean(L"test", L"show_seafloor", false);
+    // A change in SWML's in-game menu counts right away. Without that event, report() sees it within 2 seconds.
+    swml2::on("underwater_revamp.settings.changed", &on_settings_changed, nullptr, g_settings_listener);
     present_add_callback(&on_frame);
     swml2::task(SWML_LANE_GAME, report, nullptr, g_status_timer, 2000, 2000);
 

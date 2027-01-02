@@ -9,7 +9,8 @@
       "default": 46,
       "description": "Underwater color of deep water, red part.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "water_green",
@@ -19,7 +20,8 @@
       "default": 108,
       "description": "Underwater color of deep water, green part.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "water_blue",
@@ -29,7 +31,8 @@
       "default": 132,
       "description": "Underwater color of deep water, blue part. More blue and less green gives deeper blue water.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "clarity",
@@ -39,7 +42,8 @@
       "default": 1.0,
       "description": "How far you can see underwater.\n0.5 is murky, 1 is normal, 2 is very clear.",
       "min": 0.1,
-      "max": 5
+      "max": 5,
+      "restart": false
     },
     {
       "id": "depth_darkness",
@@ -49,7 +53,8 @@
       "default": 1.0,
       "description": "How fast it gets dark and blue as you go down.\n0 turns it off.",
       "min": 0,
-      "max": 3
+      "max": 3,
+      "restart": false
     },
     {
       "id": "sky_visibility",
@@ -59,7 +64,8 @@
       "default": 0.12,
       "description": "How much of the sky shows through the surface from below.\n0 hides it, 1 is like looking through clear glass.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "depth_change",
@@ -69,7 +75,8 @@
       "default": 1.0,
       "description": "Shallow water is clearer than deep water.\n1 is full, 0 makes all water as murky as deep water.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "shallow_until",
@@ -79,7 +86,8 @@
       "default": 3,
       "description": "The water is at its clearest down to this depth, in meters.",
       "min": 0,
-      "max": 100
+      "max": 100,
+      "restart": false
     },
     {
       "id": "deep_from",
@@ -89,7 +97,8 @@
       "default": 30,
       "description": "The water is at its murkiest from this depth on, in meters.\nIn between, one fades into the other.",
       "min": 1,
-      "max": 300
+      "max": 300,
+      "restart": false
     },
     {
       "id": "shallow_murkiness",
@@ -99,7 +108,8 @@
       "default": 0.12,
       "description": "How hard it is to look into shallow water from above.\n0 is perfectly clear. Deep water has its own setting, murkiness.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "shallow_tint",
@@ -109,7 +119,8 @@
       "default": 0.0,
       "description": "How much the color of shallow water changes too.\n0 keeps the same color everywhere, 1 is full tropical turquoise.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "shallow_red",
@@ -119,7 +130,8 @@
       "default": 64,
       "description": "Color of shallow water, red part. Only used when shallow_tint is above 0.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "shallow_green",
@@ -129,7 +141,8 @@
       "default": 178,
       "description": "Color of shallow water, green part. Only used when shallow_tint is above 0.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "shallow_blue",
@@ -139,7 +152,8 @@
       "default": 186,
       "description": "Color of shallow water, blue part. Only used when shallow_tint is above 0.",
       "min": 0,
-      "max": 255
+      "max": 255,
+      "restart": false
     },
     {
       "id": "murkiness",
@@ -149,7 +163,8 @@
       "default": 0.1,
       "description": "How hard it is to look into deep water from above.\n0.035 is the game's own, 0.1 is the Mountain View look.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "blue_tint",
@@ -159,7 +174,8 @@
       "default": 0.38,
       "description": "How much dark blue is mixed into deep water seen from above.\n0 turns it off.",
       "min": 0,
-      "max": 1
+      "max": 1,
+      "restart": false
     },
     {
       "id": "haze",
@@ -169,7 +185,8 @@
       "default": 0.8,
       "description": "Haze over the sea far away.\n1 is the game's own.",
       "min": 0,
-      "max": 2
+      "max": 2,
+      "restart": false
     },
     {
       "id": "foam_amount",
@@ -179,7 +196,8 @@
       "default": 1.0,
       "description": "Foam on the water.\n0 is none, 1 is the calm Mountain View foam, 2 is the game's own.",
       "min": 0,
-      "max": 2
+      "max": 2,
+      "restart": false
     },
     {
       "id": "ray_strength",
@@ -189,7 +207,8 @@
       "default": 1.0,
       "description": "How bright the light rays are.\n0 turns them off.",
       "min": 0,
-      "max": 5
+      "max": 5,
+      "restart": false
     },
     {
       "id": "ray_distance",
@@ -199,7 +218,8 @@
       "default": 70,
       "description": "How far away light rays are drawn, in meters.",
       "min": 10,
-      "max": 200
+      "max": 200,
+      "restart": false
     },
     {
       "id": "ripple_strength",
@@ -209,7 +229,8 @@
       "default": 1.0,
       "description": "How bright the light ripples on the seafloor are.\n0 turns them off.",
       "min": 0,
-      "max": 5
+      "max": 5,
+      "restart": false
     },
     {
       "id": "ripple_size",
@@ -219,7 +240,8 @@
       "default": 1.0,
       "description": "Higher means bigger ripples.",
       "min": 0.1,
-      "max": 5
+      "max": 5,
+      "restart": false
     },
     {
       "id": "speed",
@@ -229,7 +251,8 @@
       "default": 0.7,
       "description": "How fast the ripples and rays move.\n0 is still.",
       "min": 0,
-      "max": 5
+      "max": 5,
+      "restart": false
     },
     {
       "id": "plant_amount",
@@ -239,7 +262,8 @@
       "default": 1.0,
       "description": "How many plants grow on the seafloor.\n0 turns them off, 1 is normal, 2 is twice as many.",
       "min": 0,
-      "max": 3
+      "max": 3,
+      "restart": false
     },
     {
       "id": "rock_amount",
@@ -249,7 +273,8 @@
       "default": 1.0,
       "description": "How many rocks and coral boulders there are.\n0 turns them off.",
       "min": 0,
-      "max": 3
+      "max": 3,
+      "restart": false
     },
     {
       "id": "distance",
@@ -259,7 +284,8 @@
       "default": 130,
       "description": "How far away plants and rocks are drawn, in meters.\nLower this first if the game gets slower.",
       "min": 40,
-      "max": 250
+      "max": 250,
+      "restart": false
     },
     {
       "id": "shadows",
@@ -267,7 +293,8 @@
       "key": "shadows",
       "type": "bool",
       "default": true,
-      "description": "Plants and rocks cast shadows.\nTurn this off if the game gets slower."
+      "description": "Plants and rocks cast shadows.\nTurn this off if the game gets slower.",
+      "restart": false
     },
     {
       "id": "bend",
@@ -275,7 +302,8 @@
       "key": "bend",
       "type": "bool",
       "default": true,
-      "description": "Plants bend when a vehicle or diver pushes through them."
+      "description": "Plants bend when a vehicle or diver pushes through them.",
+      "restart": false
     },
     {
       "id": "bend_height",
@@ -285,7 +313,8 @@
       "default": 4,
       "description": "Plants up to this tall bend, in meters. Taller ones stay standing.\n15 makes all of them bend.",
       "min": 0,
-      "max": 15
+      "max": 15,
+      "restart": false
     },
     {
       "id": "solid_rocks",
@@ -293,7 +322,8 @@
       "key": "solid_rocks",
       "type": "bool",
       "default": true,
-      "description": "Rocks and coral boulders near you are solid.\nTurn this off if something acts strangely around them."
+      "description": "Rocks and coral boulders near you are solid.\nTurn this off if something acts strangely around them.",
+      "restart": false
     },
     {
       "id": "show_seafloor",
@@ -301,8 +331,8 @@
       "key": "show_seafloor",
       "type": "bool",
       "default": false,
-      "restart": true,
-      "description": "Show the seafloor depth on the SWML line in the bottom-left corner.\nNeeds a restart."
+      "restart": false,
+      "description": "Show the seafloor depth on the SWML line in the bottom-left corner."
     }
   ]
 }

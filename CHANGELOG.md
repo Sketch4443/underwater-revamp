@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Ready for SWML's in-game settings menu: every setting works right away, without a restart.
+- Settings have readable names.
+- Fixed: plants could stay leaning after bending was turned off, and shadows could stay behind after plants and rocks were set to 0.
+- Changing the amount of plants or rocks no longer makes the water murkiness jump.
+
 ## 1.0.1
 
 - Fixed: no plants or rocks when both motion blur and TAA were off in the game's graphics settings.
