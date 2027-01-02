@@ -1,4 +1,5 @@
 # Underwater Revamp
+<img width="1920" height="1200" alt="Screenshot (517)" src="https://github.com/user-attachments/assets/6fec1200-d66f-48c2-bbe4-1f248aaa6bd6" />
 
 Brings the seafloor of Stormworks back to life, with swaying kelp forests, coral, solid rocks, light rays and water that gets murkier as it gets deeper.
 
@@ -10,6 +11,8 @@ WHAT IT DOES
 - Rocks near you are solid, so you can land a sub on them, or crash into them.
 - Underwater there are light rays, moving ripples of light on the seafloor, and colors that fade with depth.
 - From above, you can see the bottom near the beach, while deep water is dark and murky. There is less foam on the waves.
+
+<img width="1920" height="1200" alt="Screenshot (520)" src="https://github.com/user-attachments/assets/47bf1f00-88a1-44f5-9bfa-10831c55b97d" />
 
 GETTING STARTED
 
